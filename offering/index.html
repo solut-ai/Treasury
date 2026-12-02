@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Blessed Phoenix Offering — the offering book, rendered as a Treasury repo page." />
+<title>Blessed Phoenix Offering — OTFZ Treasury</title>
+<style>
+  :root{
+    --blue:#032B44;
+    --blue-2:#0a4066;
+    --green:#3E8E41;
+    --gold:#FFD700;
+    --gold-dim:#c9a227;
+    --silver:#c7ccd4;
+    --bg:#f4f5f3;
+    --surface:#ffffff;
+    --surface-2:#eef1ee;
+    --ink:#12212e;
+    --ink-soft:#43566a;
+    --line:#d5dcd4;
+    --tile:#ffffff;
+    --chip:#e8efe8;
+    --banner:#032B44;
+    --banner-ink:#eef3ee;
+    --shadow:0 10px 28px rgba(3,43,68,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#061824;
+      --surface:#0a2438;
+      --surface-2:#0d2f47;
+      --ink:#eef3f6;
+      --ink-soft:#a9bcc9;
+      --line:#1d435f;
+      --tile:#0a2438;
+      --chip:#123a2a;
+      --banner:#021a29;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:96px;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+  p{margin:0}
+  a{color:var(--blue-2)}
+  @media (prefers-color-scheme: dark){ a{color:#8fc3e8} }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top navigation ---------- */
+  .topbar{
+    background:var(--blue);
+    color:#eef3ee;
+    border-bottom:3px solid var(--gold);
+  }
+  .topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-top:14px;padding-bottom:14px}
+  .brand{font-family:Georgia,serif;font-size:1.15rem;letter-spacing:.02em;color:#fff}
+  .brand small{display:block;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+  nav.mainnav{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+  nav.mainnav a,nav.mainnav .current{
+    color:#eef3ee;text-decoration:none;font-size:.86rem;font-weight:600;
+    border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:8px 14px;
+  }
+  nav.mainnav a:hover{border-color:var(--gold);color:var(--gold)}
+  nav.mainnav .current{border-color:var(--gold);color:var(--gold);cursor:default}
+  .menubtn{
+    display:none;margin-left:auto;appearance:none;cursor:pointer;font:inherit;font-weight:700;font-size:.86rem;
+    color:#eef3ee;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:8px 14px;
+  }
+  @media (max-width:900px){
+    nav.mainnav{display:none;margin-left:0;width:100%}
+    nav.mainnav.open{display:grid;grid-template-columns:1fr 1fr}
+    .menubtn{display:inline-flex}
+  }
+  @media (max-width:560px){
+    nav.mainnav.open{grid-template-columns:1fr}
+  }
+
+  /* ---------- hero / figures ---------- */
+  .hero{padding:44px 0 8px}
+  .kicker{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim)}
+  .hero h1{font-size:2.4rem;margin-top:10px}
+  .lede{color:var(--ink-soft);max-width:70ch;margin-top:10px}
+  .figures{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:26px}
+  .figures .fig p:first-child{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .bignum{font-family:Georgia,serif;font-size:2.6rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+  .bignum.mid{font-size:1.9rem}
+  .fig .sub{font-size:.8rem;color:var(--ink-soft)}
+  .meter{position:relative;height:12px;width:100%;overflow:hidden;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);margin-top:26px}
+  .meter .committed{position:absolute;inset:0 auto 0 0;width:0%;background:var(--ink-soft);opacity:.35}
+  .meter .settled{position:absolute;inset:0 auto 0 0;width:0%;background:var(--gold)}
+  .meternote{font-size:.88rem;color:var(--ink-soft);margin-top:8px}
+
+  /* ---------- offering content (console rendering) ---------- */
+  .offering{
+    --obg:#f3eddc;
+    --osurface:#fbf7ea;
+    --osurface-alt:#ece4cd;
+    --otext:#241d0e;
+    --odim:#6f6350;
+    --oborder:#d8cba6;
+    --oaccent:#96771a;
+    --oaccent-strong:#7c6211;
+    --oember:#b23c17;
+    --ogood:#3f7a2e;
+    --oradius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    .offering{
+      --obg:#12100b;
+      --osurface:#1c1913;
+      --osurface-alt:#262218;
+      --otext:#ede6d6;
+      --odim:#9a8f76;
+      --oborder:#3a3423;
+      --oaccent:#c9a227;
+      --oaccent-strong:#e3bc3f;
+      --oember:#e0683c;
+      --ogood:#8fc97a;
+    }
+  }
+  .offering{
+    background:var(--obg);color:var(--otext);
+    border:1px solid var(--oborder);border-radius:14px;
+    padding:8px 28px 28px;margin-top:36px;
+  }
+  .offering section{padding:34px 0 8px;border-top:1px solid var(--oborder)}
+  .offering section:first-child{border-top:0}
+  .offering h2{
+    font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;
+    font-size:1.5rem;font-weight:600;color:var(--otext);
+  }
+  .offering .blurb{margin-top:4px;max-width:75ch;font-size:.88rem;color:var(--odim)}
+  .offering h3{
+    font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;
+    font-size:1.12rem;font-weight:600;margin:0 0 8px;color:var(--otext);
+  }
+  .offering .empty{
+    border:1px dashed var(--oborder);border-radius:var(--oradius);
+    padding:24px;text-align:center;color:var(--odim);margin-top:16px;
+  }
+  .offering .panel{
+    background:var(--osurface);border:1px solid var(--oborder);
+    border-radius:var(--oradius);padding:16px;margin-top:16px;
+  }
+  .offering label{
+    display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--odim);margin-bottom:4px;
+  }
+  .offering input,.offering select,.offering textarea{
+    width:100%;border:1px solid var(--oborder);border-radius:var(--oradius);
+    background:var(--obg);color:var(--otext);padding:8px 12px;font:inherit;font-size:1rem;min-height:2rem;
+  }
+  .offering input::placeholder,.offering textarea::placeholder{color:var(--odim)}
+  .offering form{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:640px){ .offering form.two-col{grid-template-columns:1fr 1fr} }
+  .offering form .span2{grid-column:1/-1}
+  .obtn{
+    appearance:none;cursor:pointer;font:inherit;font-size:.88rem;font-weight:700;
+    border-radius:var(--oradius);padding:8px 16px;min-height:2rem;
+    background:var(--oaccent);color:#171204;border:1px solid var(--oaccent);
+  }
+  .obtn.ghost{background:transparent;color:var(--otext);border:1px solid var(--oborder);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .chipbtn{
+    appearance:none;cursor:pointer;font:inherit;font-size:.86rem;
+    border:1px solid var(--oborder);border-radius:999px;padding:6px 12px;
+    background:transparent;color:var(--odim);
+  }
+  .chipbtn[aria-pressed="true"]{border-color:var(--oaccent);background:var(--osurface-alt);font-weight:700;color:var(--otext)}
+  .steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+  .steps li{display:flex;gap:12px}
+  .steps .num{
+    flex:none;width:32px;height:32px;border:1px solid var(--oaccent);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600;color:var(--oaccent);
+  }
+  .steps .step-title{font-weight:700}
+  .steps .step-body{font-size:.88rem;color:var(--odim);max-width:75ch}
+  .facts{display:grid;grid-template-columns:1fr;gap:12px;margin:8px 0 0;padding:0}
+  @media (min-width:640px){ .facts{grid-template-columns:1fr 1fr} }
+  .facts div{border:1px solid var(--oborder);border-radius:var(--oradius);background:var(--osurface);padding:12px}
+  .facts dt{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--oaccent)}
+  .facts dd{margin:4px 0 0;font-size:.88rem}
+  .linkcards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media (min-width:640px){ .linkcards{grid-template-columns:repeat(3,1fr)} }
+  .linkcards a{
+    display:block;text-decoration:none;color:var(--otext);
+    border:1px solid var(--oborder);border-radius:var(--oradius);
+    background:var(--osurface);padding:16px;
+  }
+  .linkcards a:hover{border-color:var(--oaccent)}
+  .linkcards .card-title{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.12rem;font-weight:600;color:var(--oaccent-strong);
+  }
+  .linkcards .card-note{display:block;margin-top:4px;font-size:.88rem;color:var(--odim)}
+  .static-note{font-size:.86rem;color:var(--odim);margin-top:10px}
+  .recordnote{font-size:.84rem;color:var(--odim);margin-top:28px;border-top:1px solid var(--oborder);padding-top:16px}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:20px 0 8px;color:var(--ink-soft);font-size:.84rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+
+  /* ---------- sticky bottom menu ---------- */
+  .bottomnav{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;height:64px;
+    background:var(--banner);border-top:3px solid var(--gold);
+  }
+  .bottomnav .wrap{display:flex;align-items:stretch;height:100%;padding:0 6px}
+  .bottomnav a{
+    flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:#cfe0ea;text-decoration:none;font-size:.7rem;font-weight:700;letter-spacing:.05em;
+    text-align:center;line-height:1.15;padding:6px 2px;
+  }
+  .bottomnav a svg{width:20px;height:20px;flex:none}
+  .bottomnav a:hover,.bottomnav a:focus-visible{color:var(--gold)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  @media (max-width:560px){
+    html,body{overflow-x:hidden}
+    .wrap{padding:0 14px;max-width:100%}
+    .hero{padding-top:30px}
+    .hero h1{font-size:1.9rem}
+    .bignum{font-size:1.9rem}
+    .offering{padding:4px 16px 20px}
+    .bottomnav a{font-size:.64rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">OTFZ Treasury<small>otfz.site / offering · YANDEX</small></div>
+    <button type="button" class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="mainnav" id="mainNav" aria-label="Treasury navigation">
+      <a href="https://otfz.site/treasury/">Full Treasury record</a>
+      <a href="https://otfz.site/brand-kit/">Brand Kit</a>
+      <span class="current" aria-current="page">Offering</span>
+      <a href="https://mkmap.square.site/">Back to MAP</a>
+      <a href="https://otfz.site/">OTFZ Home</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <p class="kicker">Blessed Phoenix Offering</p>
+      <h1>Blessed Phoenix Offering</h1>
+      <div class="figures" role="group" aria-label="Raise figures">
+        <div class="fig">
+          <p>Settled</p>
+          <p class="bignum">$0</p>
+        </div>
+        <div class="fig">
+          <p>Committed</p>
+          <p class="bignum mid">$0</p>
+        </div>
+        <div class="fig">
+          <p>Target</p>
+          <p class="bignum mid">$2,000,000</p>
+        </div>
+        <div class="fig">
+          <p>MDLT allocated</p>
+          <p class="bignum mid">0</p>
+          <p class="sub">at $0.80 per token</p>
+        </div>
+      </div>
+      <div class="meter" role="img" aria-label="0.0 percent of the target settled">
+        <div class="committed"></div>
+        <div class="settled"></div>
+      </div>
+      <p class="meternote">0.0% of the target settled · 0.0% committed. The meter reads only from the pipeline below — nothing is typed into it.</p>
+    </div>
+
+    <div class="offering">
+      <!-- ============ The pipeline ============ -->
+      <section aria-label="Investor pipeline">
+        <h2>The pipeline</h2>
+        <p class="blurb">A matched investor from the Nova Spire database goes through onboarding, commitment, and settlement, and lands on the cap table — each move updates the meter, the ledger prompts, and the follow-up list on its own.</p>
+
+        <div class="chips">
+          <button type="button" class="obtn" id="addInvestorBtn" aria-expanded="false" aria-controls="addInvestorForm">Add an investor</button>
+        </div>
+        <div class="chips" role="group" aria-label="Filter by stage">
+          <button type="button" class="chipbtn" aria-pressed="true">All stages</button>
+          <button type="button" class="chipbtn" aria-pressed="false">Matched</button>
+          <button type="button" class="chipbtn" aria-pressed="false">Onboarding</button>
+          <button type="button" class="chipbtn" aria-pressed="false">Committed</button>
+          <button type="button" class="chipbtn" aria-pressed="false">Settled</button>
+          <button type="button" class="chipbtn" aria-pressed="false">On the cap table</button>
+        </div>
+
+        <form class="two-col panel static-form" id="addInvestorForm" aria-label="Add an investor" hidden>
+          <div>
+            <label for="inv-name">Name</label>
+            <input id="inv-name" type="text" placeholder="Investor name" />
+          </div>
+          <div>
+            <label for="inv-contact">Contact</label>
+            <input id="inv-contact" type="text" placeholder="Email or handle" />
+          </div>
+          <div>
+            <label for="inv-source">Source</label>
+            <select id="inv-source">
+              <option value="nova_spire" selected>Nova Spire</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="sound_money">Sound Money</option>
+              <option value="own_list">Own list</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="inv-stage">Stage</label>
+            <select id="inv-stage">
+              <option value="matched" selected>Matched</option>
+              <option value="onboarding">Onboarding</option>
+              <option value="committed">Committed</option>
+              <option value="settled">Settled</option>
+              <option value="recorded">On the cap table</option>
+            </select>
+          </div>
+          <div>
+            <label for="inv-amount">Commitment ($)</label>
+            <input id="inv-amount" type="text" inputmode="decimal" placeholder="e.g. 250,000" />
+          </div>
+          <div>
+            <label for="inv-follow">Next follow-up</label>
+            <input id="inv-follow" type="date" />
+          </div>
+          <div class="span2">
+            <label for="inv-notes">Notes</label>
+            <textarea id="inv-notes" rows="2" placeholder="Terms discussed, documents sent, anything the next step depends on"></textarea>
+          </div>
+          <div class="span2">
+            <button type="submit" class="obtn">Add to the pipeline</button>
+          </div>
+        </form>
+
+        <p class="empty">No investors in the book yet. Add the first match from the Nova Spire database and the pipeline starts moving.</p>
+      </section>
+
+      <!-- ============ The ledger ============ -->
+      <section aria-label="MAP ledger">
+        <h2>The ledger — MAP in Numbers</h2>
+        <p class="blurb">The accounting lives in tables like this one, the Apple Numbers pattern: you enter the actual ledger values, and the table calculates — totals, balances, and account positions come from the rows, never typed in by hand. MAP is the only writer; every pipeline settlement gets its row here.</p>
+
+        <form class="panel static-form" aria-label="Add a ledger entry" style="grid-template-columns:1fr 1fr" data-cols="ledger">
+          <div>
+            <label for="led-date">Date</label>
+            <input id="led-date" type="date" class="today-default" />
+          </div>
+          <div>
+            <label for="led-account">Account</label>
+            <input id="led-account" type="text" list="account-list" placeholder="Account name" />
+            <datalist id="account-list">
+              <option value="Cash"></option>
+              <option value="Subscriptions receivable"></option>
+              <option value="Token sales"></option>
+              <option value="Operating expense"></option>
+              <option value="Professional fees"></option>
+              <option value="Affiliate — Sound Money"></option>
+            </datalist>
+          </div>
+          <div class="span2">
+            <label for="led-desc">Description</label>
+            <input id="led-desc" type="text" placeholder="What this row records" />
+          </div>
+          <div>
+            <label for="led-debit">Debit ($)</label>
+            <input id="led-debit" type="text" inputmode="decimal" placeholder="0" />
+          </div>
+          <div>
+            <label for="led-credit">Credit ($)</label>
+            <input id="led-credit" type="text" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="span2">
+            <button type="submit" class="obtn">Post the row</button>
+          </div>
+        </form>
+
+        <p class="empty">The ledger is empty. Post the first actual value and the table starts calculating.</p>
+      </section>
+
+      <!-- ============ The cap table ============ -->
+      <section aria-label="Cap table">
+        <h2>The cap table</h2>
+        <p class="blurb">Settled and recorded positions, calculated from the pipeline at the offering price. This is the working view; the cap table record itself is held with Global Shares, and the banks holding the record and the value under trust are aware of it, documented with notarized power of attorney.</p>
+
+        <p class="empty">No settled positions yet. When an investor settles, their line appears here with its share of the offering.</p>
+      </section>
+      <!-- ============ Test transactions ============ -->
+      <section aria-label="Test transactions">
+        <h2>Running test transactions</h2>
+        <p class="blurb">How a test moves through the system you already have — proven small, on testnet, through the internal path, before any live amount.</p>
+
+        <ol class="steps">
+          <li>
+            <span class="num" aria-hidden="true">1</span>
+            <div>
+              <p class="step-title">Stay on testnet</p>
+              <p class="step-body">ThirdWeb testnet access is available without mainnet billing — mainnet is the side that requires billing information on file. The platform's connect test page runs on Linea Sepolia (chain 59141). Nothing on testnet moves real value.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">2</span>
+            <div>
+              <p class="step-title">Connect to sign</p>
+              <p class="step-body">In LuxeVault, connect SettleMint — that connection is the signature point. The Connect button runs the ThirdWeb sheet in the page itself; it is not a link out to a login page.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">3</span>
+            <div>
+              <p class="step-title">Set the test size: 1 unit</p>
+              <p class="step-body">The authorized test is 1 unit — 1 MUSDV — for whatever token the run targets. Keep every test at that size until the run is proven end to end.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">4</span>
+            <div>
+              <p class="step-title">Run the internal path only</p>
+              <p class="step-body">The Engine on VERITAS executes through the internal route: the Allowance Holder verifies, and the private USDT is called for execution on collateral. Do not route a test through the public Bridge or a public DEX — that path is settled as not the route.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">5</span>
+            <div>
+              <p class="step-title">Execute in the Terminal</p>
+              <p class="step-body">The swap itself runs in the Terminal (iOTFZXX). LuxeVault carries the SettleMint signature; the Terminal carries the execution. The two are connected to the same base but they are not the same tool.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">6</span>
+            <div>
+              <p class="step-title">Log the run below</p>
+              <p class="step-body">Record the network, the amount, and the result here, so the book shows exactly what has been proven before any live amount moves.</p>
+            </div>
+          </li>
+        </ol>
+
+        <h3 style="margin-top:28px">What ThirdWeb charges</h3>
+        <dl class="facts">
+          <div>
+            <dt>Transactions</dt>
+            <dd>The first 1,000 are included, then $1 per thousand, dropping to $0.60 and $0.20 per thousand at volume. A test call and the 750 are a handful of transactions — inside the included amount.</dd>
+          </div>
+          <div>
+            <dt>Sponsored gas</dt>
+            <dd>When ThirdWeb's paymaster covers network gas, the charge is the chain's gas plus a 2.5% surcharge on mainnet. There is no fee on the amount moved.</dd>
+          </div>
+          <div>
+            <dt>RPC requests</dt>
+            <dd>The first 1 million are included, then $8 per million. The Engine's reads and the Treasury's chain reads draw from this.</dd>
+          </div>
+          <div>
+            <dt>Wallets</dt>
+            <dd>The first 1,000 monthly active wallets are free, then $0.015 each up to 100,000.</dd>
+          </div>
+          <div>
+            <dt>Credits and plans</dt>
+            <dd>Usage draws against the credits on the account until the other resources arrive. The plan itself is separate: Growth $99/month, Scale $499, Pro from $1,499.</dd>
+          </div>
+        </dl>
+
+        <h3 style="margin-top:28px">Test run log</h3>
+        <form class="panel static-form" aria-label="Log a test run">
+          <div>
+            <label for="test-date">Date</label>
+            <input id="test-date" type="date" class="today-default" />
+          </div>
+          <div>
+            <label for="test-network">Network</label>
+            <input id="test-network" type="text" value="Linea Sepolia testnet" />
+          </div>
+          <div>
+            <label for="test-desc">What it tests</label>
+            <input id="test-desc" type="text" placeholder="e.g. 1-unit internal Engine call, SettleMint signature" />
+          </div>
+          <div>
+            <label for="test-amount">Amount</label>
+            <input id="test-amount" type="text" value="1 MUSDV" />
+          </div>
+          <div>
+            <label for="test-status">Status</label>
+            <select id="test-status">
+              <option value="planned" selected>Planned</option>
+              <option value="passed">Passed</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+          <div>
+            <label for="test-note">Note</label>
+            <input id="test-note" type="text" placeholder="Result, transaction reference, what to change next run" />
+          </div>
+          <div>
+            <button type="submit" class="obtn">Log the run</button>
+          </div>
+        </form>
+
+        <p class="empty">No test runs logged yet. The first one to prove is the 1-unit internal Engine call.</p>
+      </section>
+
+      <!-- ============ Connections & terms ============ -->
+      <section aria-label="Connections and terms">
+        <h2>Connections &amp; terms</h2>
+        <p class="blurb">The links the system runs on, and the offering terms every figure on this page is calculated from. The compliance review stands completed within the systems as a whole, as recorded.</p>
+
+        <div class="linkcards">
+          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+            <span class="card-title">LinkedIn ↗</span>
+            <span class="card-note">One link in — your developer account connects to your platform connections, a source for matched investors alongside Nova Spire.</span>
+          </a>
+          <a href="https://middleton.solutions" target="_blank" rel="noreferrer">
+            <span class="card-title">middleton.solutions ↗</span>
+            <span class="card-note">The platform home. The Sound Money affiliate link runs through here.</span>
+          </a>
+          <a href="https://sound.money" target="_blank" rel="noreferrer">
+            <span class="card-title">Sound Money ↗</span>
+            <span class="card-note">Partner affiliate — the retail silver channel (SILVER20, 20% off all silver at the time of the screenshot). An affiliate channel, not the investor channel for this offering.</span>
+          </a>
+        </div>
+
+        <form class="two-col panel static-form" aria-label="Offering terms" style="margin-top:20px">
+          <div>
+            <label for="term-target">Raise target ($)</label>
+            <input id="term-target" type="text" inputmode="decimal" value="2000000" />
+          </div>
+          <div>
+            <label for="term-price">Token price ($)</label>
+            <input id="term-price" type="text" inputmode="decimal" value="0.8" />
+          </div>
+          <div>
+            <label for="term-symbol">Token symbol</label>
+            <input id="term-symbol" type="text" value="MDLT" />
+          </div>
+          <div>
+            <label for="term-linkedin">LinkedIn link</label>
+            <input id="term-linkedin" type="text" value="https://www.linkedin.com/" />
+          </div>
+          <div>
+            <label for="term-site">middleton.solutions link</label>
+            <input id="term-site" type="text" value="https://middleton.solutions" />
+          </div>
+          <div>
+            <label for="term-sound">Sound Money link</label>
+            <input id="term-sound" type="text" value="https://sound.money" />
+          </div>
+          <div class="span2">
+            <button type="submit" class="obtn">Save terms &amp; links</button>
+          </div>
+        </form>
+
+        <p class="recordnote">Record note: this page renders the offering console's recorded state — no investors in the book, no ledger rows, and no test runs logged. The console is the working book; this page records its state and records nothing itself.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>OTFZ Treasury (YANDEX) — otfz.site/offering</span>
+    <span>© 2026 Middleton Solutions Incorporated · Operated by MKMANAGEMENT</span>
+  </div>
+</footer>
+
+<nav class="bottomnav" aria-label="Quick menu">
+  <div class="wrap">
+    <a href="https://otfz.site/" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="https://otfz.site/treasury/#yandex" aria-label="Holdings — your holdings portfolio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <span>Holdings</span>
+    </a>
+    <a href="https://otfz.site/treasury/#market-values" aria-label="Market values">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      <span>Market Values</span>
+    </a>
+    <a href="https://otfz.site/treasury/#settlemint" aria-label="SettleMint Trust A">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4.5"/></svg>
+      <span>SettleMint</span>
+    </a>
+    <a href="https://otfz.site/treasury/" aria-label="Connect — on the full Treasury record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Connect</span>
+    </a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var menuBtn=document.getElementById('menuBtn'),nav=document.getElementById('mainNav');
+  if(menuBtn&&nav){menuBtn.addEventListener('click',function(){
+    var open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');
+  });}
+  var addBtn=document.getElementById('addInvestorBtn'),addForm=document.getElementById('addInvestorForm');
+  if(addBtn&&addForm){addBtn.addEventListener('click',function(){
+    var show=addForm.hasAttribute('hidden');
+    if(show){addForm.removeAttribute('hidden');}else{addForm.setAttribute('hidden','');}
+    addBtn.setAttribute('aria-expanded',show?'true':'false');
+    addBtn.textContent=show?'Close':'Add an investor';
+  });}
+  document.querySelectorAll('.chipbtn').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      document.querySelectorAll('.chipbtn').forEach(function(c){c.setAttribute('aria-pressed','false');});
+      chip.setAttribute('aria-pressed','true');
+    });
+  });
+  var today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+  var iso=today.toISOString().slice(0,10);
+  document.querySelectorAll('input.today-default').forEach(function(el){if(!el.value)el.value=iso;});
+  document.querySelectorAll('form.static-form').forEach(function(form){
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!form.querySelector('.static-note')){
+        var note=document.createElement('p');
+        note.className='static-note';
+        note.textContent='Static page — entries are not recorded here.';
+        form.appendChild(note);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
